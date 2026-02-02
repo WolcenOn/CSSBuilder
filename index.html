@@ -1,0 +1,2812 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CSS + HTML Builder Pro (Popouts + Inspector Always + CSS Parse) — v5 focus+scroll</title>
+
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121a33;
+      --panel2:#0f1730;
+      --text:#e8ecff;
+      --muted:#aab3da;
+      --line: rgba(255,255,255,.12);
+      --brand:#7c5cff;
+      --good:#3ddc97;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(1200px 800px at 30% 20%, rgba(124,92,255,.20), transparent 55%),
+        radial-gradient(900px 700px at 80% 55%, rgba(61,220,151,.16), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      height:100vh;
+      overflow:hidden;
+    }
+
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 14px 16px;
+      border-bottom:1px solid var(--line);
+      background: rgba(18,26,51,.72);
+      backdrop-filter: blur(10px);
+      gap: 12px;
+    }
+    header h1{
+      margin:0; font-size:16px; letter-spacing:.3px; font-weight:900;
+      display:flex; gap:10px; align-items:center;
+      white-space: nowrap;
+    }
+    header .pill{
+      font-size:12px; color: var(--muted);
+      border:1px solid var(--line);
+      padding:4px 8px; border-radius:999px;
+      background: rgba(255,255,255,.04);
+      font-weight:800;
+    }
+    header .actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; align-items:center}
+
+    button, .btn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      cursor:pointer;
+      transition: transform .04s ease, background .12s ease, border-color .12s ease;
+      font-weight:800;
+      font-size:13px;
+    }
+    button:hover{background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.20)}
+    button:active{transform: translateY(1px)}
+    .btn.primary{background: rgba(124,92,255,.20); border-color: rgba(124,92,255,.55)}
+    .btn.good{background: rgba(61,220,151,.14); border-color: rgba(61,220,151,.50)}
+    .btn.bad{background: rgba(255,107,107,.14); border-color: rgba(255,107,107,.55)}
+    .btn.warn{background: rgba(255,204,102,.14); border-color: rgba(255,204,102,.55)}
+
+    .layout{
+      display:grid;
+      grid-template-columns: 320px 460px 1fr;
+      height: calc(100vh - 56px);
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
+    }
+
+    .card{
+      background: rgba(18,26,51,.78);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+    .card .card-h{
+      padding: 12px 12px 10px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background: rgba(255,255,255,.03);
+    }
+    .card .card-h h2{margin:0; font-size:13px; letter-spacing:.2px}
+    .card .card-b{padding: 12px; overflow:auto; min-height:0}
+
+    .muted{color: var(--muted)}
+    .mini{font-size:12px; color: var(--muted)}
+    .row{display:flex; gap:10px; align-items:center}
+    .col{display:flex; flex-direction:column; gap:8px}
+    .split{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    .triplet{display:grid; grid-template-columns: 1fr 1fr ; gap:10px}
+
+    input, select, textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 12px;
+      outline:none;
+      font-size:13px;
+      appearance: none;
+    }
+    select{ background-color: rgba(255,255,255,.05); color: var(--text); }
+    option, optgroup{ background: #121a33; color: var(--text); }
+    input::placeholder, textarea::placeholder{color: rgba(232,236,255,.45)}
+    textarea{font-family: var(--mono); resize:vertical}
+
+    .list{display:flex; flex-direction:column; gap:8px;}
+    .selector-item{
+      padding:10px 10px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      display:flex; justify-content:space-between; align-items:center;
+      cursor:pointer;
+      gap:10px;
+    }
+    .selector-item:hover{border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.05)}
+    .selector-item.active{border-color: rgba(124,92,255,.70); background: rgba(124,92,255,.12)}
+    .selector-item code{font-family: var(--mono); font-size:12px}
+    .selector-item .meta{font-size:12px; color: var(--muted)}
+    .tag{
+      font-size:11px; padding: 3px 8px; border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      white-space:nowrap;
+      display:inline-flex; gap:8px; align-items:center;
+    }
+    .tag input[type="checkbox"]{width:auto; margin:0; accent-color: var(--brand);}
+
+    .tabs{display:flex; gap:8px; flex-wrap:wrap}
+    .tab{
+      padding: 8px 10px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      font-size:12px;
+      font-weight:900;
+      color: var(--muted);
+      user-select:none;
+    }
+    .tab.active{
+      color: var(--text);
+      border-color: rgba(124,92,255,.65);
+      background: rgba(124,92,255,.16);
+    }
+
+    .hint{font-size:12px; color: var(--muted); line-height:1.35; margin-top:8px;}
+    .divider{height:1px; background: var(--line); margin:12px 0}
+
+    .control{
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      background: rgba(255,255,255,.03);
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-bottom: 10px;
+    }
+    .control .top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+    .control .title{
+      font-size:12px; font-weight:950; letter-spacing:.2px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .kbd{
+      font-family: var(--mono);
+      font-size:11px;
+      color: var(--muted);
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .btnrow{display:flex; gap:8px; flex-wrap:wrap}
+
+    .seg{display:flex; gap:6px; flex-wrap:wrap;}
+    .seg button{padding: 8px 10px; border-radius: 999px; font-size:12px;}
+    .seg button.active{border-color: rgba(124,92,255,.70); background: rgba(124,92,255,.16);}
+
+    .colorline{display:grid; grid-template-columns: 44px 1fr 1fr; gap:10px; align-items:center}
+    input[type="color"]{
+      height: 38px;
+      padding: 0;
+      border-radius: 12px;
+      background: transparent;
+      border:1px solid var(--line);
+      cursor:pointer;
+    }
+
+    .quad{display:grid; grid-template-columns: repeat(4,1fr); gap:10px}
+    .props-mini{display:flex; flex-direction:column; gap:8px; margin-top: 10px;}
+    .prop-pill{
+      display:grid;
+      grid-template-columns: 1.2fr 1.8fr auto;
+      gap:10px;
+      align-items:center;
+      padding: 10px;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.03);
+      position:relative;
+    }
+    .prop-pill .name{font-family: var(--mono); font-size:12px}
+    .prop-pill .val{font-family: var(--mono); font-size:12px; color: var(--muted)}
+    .prop-pill .x{padding:6px 8px; border-radius: 10px}
+
+    /* Soft flash */
+    @keyframes softFlash {
+      0%{ box-shadow: 0 0 0 0 rgba(124,92,255,.0); }
+      30%{ box-shadow: 0 0 0 4px rgba(124,92,255,.25); }
+      100%{ box-shadow: 0 0 0 0 rgba(124,92,255,.0); }
+    }
+    .flash{ animation: softFlash .9s ease; }
+
+    /* Right panels */
+    .right{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      height:100%;
+      min-height:0;
+    }
+    .pane{min-height:0; flex: 1 1 0; display:flex; flex-direction:column;}
+    .pane .card{min-height:0; flex:1; }
+    .pane .card-b{min-height:0; flex:1; display:flex; flex-direction:column;}
+
+    .pane.collapsed{flex: 0 0 auto;}
+    .pane.collapsed .card-b{display:none;}
+
+    .preview-wrap{
+      border-radius: 14px;
+      border:1px solid var(--line);
+      overflow:hidden;
+      background: #0a0f22;
+      flex:1;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+    }
+    .preview-top{
+      display:flex; justify-content:space-between; align-items:center;
+      padding: 10px 12px;
+      border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      gap:10px;
+    }
+    .preview-iframe{
+      width:100%;
+      height:100%;
+      border:0;
+      flex:1;
+      min-height:0;
+      background: white;
+    }
+
+    .editorbox{
+      flex:1;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .editorbox textarea{
+      flex:1;
+      min-height:0;
+      resize:none;
+      white-space: pre;
+      overflow:auto;
+      font-family: var(--mono);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1250px){
+      body{overflow:auto}
+      .layout{grid-template-columns: 1fr; height:auto}
+      .right{height:auto}
+      .pane{min-height: 420px;}
+      .pane.collapsed{min-height:auto;}
+      .preview-wrap{min-height: 380px;}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>
+    CSS + HTML Builder Pro
+    <span class="pill">popouts · inspector siempre · parse CSS</span>
+    <span class="pill" style="opacity:.85">v5.0-focus-scroll</span>
+  </h1>
+  <div class="actions">
+    <span class="tag"><input type="checkbox" id="toggleFocus" checked> foco+scroll</span>
+    <button class="btn" id="btnRestorePanels">Restaurar paneles</button>
+    <button class="btn" id="btnOpenPreview">Abrir Preview</button>
+    <button class="btn" id="btnOpenHtml">Abrir HTML</button>
+    <button class="btn" id="btnOpenCss">Abrir CSS</button>
+    <button class="btn good" id="btnSave">Guardar</button>
+    <button class="btn" id="btnLoad">Cargar</button>
+    <button class="btn warn" id="btnReset">Reset</button>
+    <button class="btn primary" id="btnDownload">Descargar .css</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- LEFT -->
+  <section class="card" id="panelSelectors">
+    <div class="card-h">
+      <h2>Selectores CSS</h2>
+      <span class="tag" id="activeSelTag">—</span>
+    </div>
+    <div class="card-b" id="selectorsScroll">
+      <div class="col">
+        <div>
+          <label class="mini">Buscar selector</label>
+          <input id="selectorSearch" placeholder="p, .boton, #header..." />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="control">
+          <div class="top">
+            <div class="title">Crear selector <span class="kbd">rápido</span></div>
+          </div>
+          <div class="split">
+            <div>
+              <label class="mini">Etiqueta</label>
+              <select id="tagSelect"></select>
+            </div>
+            <div>
+              <label class="mini">Acción</label>
+              <button class="btn primary" id="btnAddTag">Añadir etiqueta</button>
+            </div>
+          </div>
+          <div class="split" style="margin-top:10px">
+            <div>
+              <label class="mini">Clase</label>
+              <input id="className" placeholder="btn, card, layout..." />
+            </div>
+            <div>
+              <label class="mini">ID</label>
+              <input id="idName" placeholder="header, main..." />
+            </div>
+          </div>
+          <div class="btnrow" style="margin-top:10px">
+            <button class="btn primary" id="btnAddClass">Añadir .clase</button>
+            <button class="btn primary" id="btnAddId">Añadir #id</button>
+          </div>
+          <div class="hint">Tip: clic derecho sobre un selector para eliminarlo.</div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="list" id="selectorsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MIDDLE -->
+  <section class="card" id="panelVisual">
+    <div class="card-h">
+      <h2>CSS Visual</h2>
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-tab="typography">Tipografía</div>
+        <div class="tab" data-tab="box">Caja</div>
+        <div class="tab" data-tab="layout">Layout</div>
+        <div class="tab" data-tab="effects">Efectos</div>
+        <div class="tab" data-tab="animations">Animaciones</div>
+        <div class="tab" data-tab="parallax">Parallax</div>
+        <div class="tab" data-tab="interaction">Interacción</div>
+      </div>
+    </div>
+
+    <div class="card-b" id="visualScroll">
+      <div class="control">
+        <div class="top">
+          <div class="title">Selector activo</div>
+          <span class="tag" id="activeSelTag2">—</span>
+        </div>
+        <div class="hint">Inspector siempre activo: haz click en el preview → se crea/activa selector automáticamente.</div>
+      </div>
+
+      <div id="visualControls"></div>
+
+      <div class="divider"></div>
+
+      <div class="control">
+        <div class="top">
+          <div class="title">Añadir propiedad manual <span class="kbd">typeahead</span></div>
+        </div>
+        <div class="split">
+          <div>
+            <label class="mini">Propiedad</label>
+            <input id="propSearch" list="propDatalist" placeholder="color, padding, display..." />
+            <datalist id="propDatalist"></datalist>
+          </div>
+          <div>
+            <label class="mini">Valor</label>
+            <input id="propValue" placeholder="16px / var(--primary) / flex" />
+          </div>
+        </div>
+        <div class="btnrow" style="margin-top:10px">
+          <button class="btn primary" id="btnAddProp">Añadir propiedad</button>
+          <button class="btn bad" id="btnClearProps">Borrar props del selector</button>
+        </div>
+      </div>
+
+      <div class="control" id="propsPanel">
+        <div class="top">
+          <div class="title">Propiedades actuales</div>
+          <span class="tag"><span id="propCount">0</span> props</span>
+        </div>
+        <div class="props-mini" id="propsMini"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="control">
+        <div class="top">
+          <div class="title">Paleta (tokens)</div>
+          <span class="tag">:root</span>
+        </div>
+        <div class="hint">Tokens: <code>var(--primary)</code>, <code>var(--bg)</code>…</div>
+        <div class="triplet" id="palette"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT -->
+  <section class="right">
+    <!-- PREVIEW -->
+    <div class="pane" id="panePreview">
+      <div class="card">
+        <div class="card-h">
+          <h2>Vista previa</h2>
+          <div class="row" style="flex-wrap:wrap; justify-content:flex-end">
+            <button class="btn" id="btnImportComputed">Importar estilos del elemento</button>
+            <button class="btn" id="btnTogglePreview">Ocultar</button>
+          </div>
+        </div>
+        <div class="card-b" style="padding:0">
+          <div class="preview-wrap">
+            <div class="preview-top">
+              <div class="muted" style="font-size:12px">
+                Inspector activo: mueve el ratón para resaltar, click para seleccionar.
+              </div>
+              <span class="tag" id="inspectorTag">—</span>
+            </div>
+            <iframe class="preview-iframe" id="preview"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HTML -->
+    <div class="pane" id="paneHtml">
+      <div class="card">
+        <div class="card-h">
+          <h2>Código HTML</h2>
+          <div class="row" style="flex-wrap:wrap; justify-content:flex-end">
+            <button class="btn" id="btnToggleHtml">Ocultar</button>
+          </div>
+        </div>
+        <div class="card-b">
+          <div class="editorbox">
+            <textarea id="htmlEditor" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSS -->
+    <div class="pane" id="paneCss">
+      <div class="card">
+        <div class="card-h">
+          <h2>Código CSS</h2>
+          <div class="row" style="flex-wrap:wrap; justify-content:flex-end">
+            <span class="tag"><span id="ruleCount">0</span> reglas</span>
+            <button class="btn" id="btnImportCssFile">Importar CSS (archivo)</button>
+            <button class="btn" id="btnToggleCss">Ocultar</button>
+          </div>
+        </div>
+        <div class="card-b">
+          <div class="editorbox">
+            <div class="row" style="justify-content:space-between; flex-wrap:wrap">
+              <div class="mini">Pega CSS aquí → se parsea y llena selectores.</div>
+              <button class="btn primary" id="btnParseCssNow">Parsear CSS ahora</button>
+            </div>
+            <textarea id="cssEditor" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<input id="fileCss" type="file" accept=".css,text/css" style="display:none" />
+
+<script>
+/* ===================== Data ===================== */
+const VERSION = 'v5.0-focus-scroll';
+
+const TAGS = [
+  "body","main","header","nav","section","article","aside","footer",
+  "h1","h2","h3","h4","h5","h6","p","a","button","input","textarea","select","label",
+  "img","figure","figcaption","ul","ol","li","table","thead","tbody","tfoot","tr","th","td",
+  "div","span","strong","em","code","pre","blockquote","hr","form"
+];
+
+const PROPERTY_LIBRARY = {
+  typography: ["color","font-family","font-size","font-weight","font-style","line-height","letter-spacing","text-align","text-decoration","text-transform"],
+  box: ["margin","padding","border","border-width","border-style","border-color","border-radius","background","background-color","width","height","min-width","min-height","max-width","max-height","overflow"],
+  layout: ["display","position","top","right","bottom","left","z-index","flex-direction","flex-wrap","justify-content","align-items","gap","grid-template-columns","grid-template-rows"],
+  effects: ["opacity","box-shadow","filter","transform","transition"],
+  animations: ["animation","animation-name","animation-duration","animation-timing-function","animation-delay","animation-iteration-count","animation-direction","animation-fill-mode","animation-play-state"],
+  parallax: ["transform","transform-origin","transform-style","perspective","perspective-origin","background-attachment","background-size","background-position"],
+  interaction: ["cursor","user-select","pointer-events"]
+};
+
+function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
+function escapeHtml(s){ return String(s).replace(/[&<>\"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+function clamp01(x){ if(Number.isNaN(x)) return 1; return Math.min(1, Math.max(0, x)); }
+
+/* ===================== Default demo HTML (completa) ===================== */
+const DEFAULT_DEMO_HTML = `
+<div class="container">
+  <nav class="navbar">
+    <div class="navbar-left">
+      <div class="brand">MiApp</div>
+      <a class="navlink" href="#">Inicio</a>
+      <a class="navlink" href="#">Productos</a>
+      <a class="navlink" href="#">Precios</a>
+      <a class="navlink" href="#">Contacto</a>
+    </div>
+    <div class="navbar-right">
+      <input class="search" placeholder="Buscar..." />
+      <button class="btn">Entrar</button>
+      <button class="btn btn-primary">Registrarme</button>
+    </div>
+  </nav>
+
+  <header class="hero card">
+    <div class="hero-copy">
+      <h1>Demo completa</h1>
+      <p class="lead">Navbar, botones, formularios, cards, tabla, galería, chips, alerts y más. Haz click en cualquier elemento.</p>
+      <div class="btnbar">
+        <button class="btn btn-primary">Acción principal</button>
+        <button class="btn btn-secondary">Secundario</button>
+        <button class="btn btn-ghost">Ghost</button>
+        <a class="link" href="#">Enlace</a>
+      </div>
+      <div class="chips">
+        <span class="chip">Chip</span>
+        <span class="chip chip-good">Chip good</span>
+        <span class="chip chip-warn">Chip warn</span>
+        <span class="chip chip-bad">Chip bad</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="artbox">ART</div>
+    </div>
+  </header>
+
+  <section class="grid2">
+    <article class="card">
+      <h2>Formulario</h2>
+      <form class="form">
+        <label class="field">
+          <span>Nombre</span>
+          <input class="input" placeholder="Tu nombre" />
+        </label>
+
+        <label class="field">
+          <span>Email</span>
+          <input class="input" type="email" placeholder="tu@email.com" />
+        </label>
+
+        <label class="field">
+          <span>Contraseña</span>
+          <input class="input" type="password" placeholder="••••••••" />
+        </label>
+
+        <label class="field">
+          <span>Selector</span>
+          <select class="select">
+            <option>Opción A</option>
+            <option>Opción B</option>
+            <option>Opción C</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Mensaje</span>
+          <textarea class="textarea" rows="3" placeholder="Escribe algo..."></textarea>
+        </label>
+
+        <div class="rowline">
+          <label class="check">
+            <input type="checkbox" />
+            <span>Acepto términos</span>
+          </label>
+
+          <label class="check">
+            <input type="radio" name="plan" />
+            <span>Plan A</span>
+          </label>
+
+          <label class="check">
+            <input type="radio" name="plan" />
+            <span>Plan B</span>
+          </label>
+        </div>
+
+        <div class="btnbar">
+          <button type="button" class="btn btn-primary">Enviar</button>
+          <button type="button" class="btn btn-secondary">Cancelar</button>
+          <button type="button" class="btn btn-ghost">Más tarde</button>
+        </div>
+      </form>
+    </article>
+
+    <aside class="stack">
+      <div class="alert alert-info">
+        <strong>Info:</strong> Esto es una alerta informativa.
+      </div>
+      <div class="alert alert-warn">
+        <strong>Warning:</strong> Esto es una alerta warning.
+      </div>
+      <div class="alert alert-bad">
+        <strong>Error:</strong> Esto es una alerta de error.
+      </div>
+
+      <div class="card">
+        <h2>Cards</h2>
+        <div class="cards">
+          <div class="card card-inner">
+            <h3>Card A</h3>
+            <p>Contenido de prueba.</p>
+            <button class="btn btn-primary">Acción</button>
+          </div>
+          <div class="card card-inner">
+            <h3>Card B</h3>
+            <p>Contenido de prueba.</p>
+            <button class="btn btn-secondary">Acción</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="card">
+    <h2>Tabla</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Plan</th>
+          <th>Usuarios</th>
+          <th>Precio</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Básico</td>
+          <td>1</td>
+          <td>9€</td>
+          <td><span class="badge">OK</span></td>
+        </tr>
+        <tr>
+          <td>Pro</td>
+          <td>5</td>
+          <td>29€</td>
+          <td><span class="badge badge-warn">NEW</span></td>
+        </tr>
+        <tr>
+          <td>Team</td>
+          <td>20</td>
+          <td>99€</td>
+          <td><span class="badge badge-bad">HOT</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Galería</h2>
+    <div class="gallery">
+      ${Array.from({length:12}).map((_,i)=>`<div class="gallery-item"><span>${i+1}</span></div>`).join("")}
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Lista + Blockquote</h2>
+      <ul class="list">
+        <li>Elemento de lista</li>
+        <li>Otro elemento</li>
+        <li>Uno más</li>
+      </ul>
+      <blockquote class="quote">"Esto es un blockquote para probar estilos"</blockquote>
+    </div>
+
+    <div class="card">
+      <h2>Code</h2>
+      <pre class="pre"><code>pre/code
+const x = 1;
+console.log(x);</code></pre>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>© 2026 MiApp</div>
+    <div class="footer-links">
+      <a href="#">Privacidad</a>
+      <a href="#">Términos</a>
+      <a href="#">Soporte</a>
+    </div>
+  </footer>
+</div>
+`.trim();
+
+/* ===================== Default state ===================== */
+const DEFAULT_STATE = {
+  palette: {
+    "--bg": "#0b1020",
+    "--text": "#e8ecff",
+    "--muted": "#aab3da",
+    "--primary": "#7c5cff",
+    "--accent": "#3ddc97",
+    "--warning": "#ffcc66",
+    "--danger": "#ff6b6b"
+  },
+  selectors: [
+    { id: uid(), selector: "body", kind: "tag", props: [
+      {name:"font-family", value:"system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial"},
+      {name:"margin", value:"0"},
+      {name:"color", value:"var(--text)"},
+      {name:"background", value:"var(--bg)"}
+    ]},
+    { id: uid(), selector: ".container", kind: "class", props: [
+      {name:"max-width", value:"1100px"},
+      {name:"margin", value:"18px auto"},
+      {name:"padding", value:"16px"}
+    ]},
+    { id: uid(), selector: ".card", kind: "class", props: [
+      {name:"background", value:"#fff"},
+      {name:"color", value:"#111"},
+      {name:"border-radius", value:"16px"},
+      {name:"border", value:"1px solid rgba(0,0,0,.08)"},
+      {name:"box-shadow", value:"0 10px 30px rgba(0,0,0,.10)"},
+      {name:"padding", value:"14px"}
+    ]},
+    { id: uid(), selector: ".btn", kind: "class", props: [
+      {name:"padding", value:"10px 14px"},
+      {name:"border-radius", value:"12px"},
+      {name:"border", value:"1px solid rgba(0,0,0,.15)"},
+      {name:"background", value:"var(--primary)"},
+      {name:"color", value:"#fff"},
+      {name:"cursor", value:"pointer"}
+    ]},
+    { id: uid(), selector: ".btn-primary", kind: "class", props: []},
+    { id: uid(), selector: ".btn-secondary", kind: "class", props: []},
+    { id: uid(), selector: ".btn-ghost", kind: "class", props: []},
+  ],
+  html: DEFAULT_DEMO_HTML
+};
+
+const STORAGE_KEY = "builder_pro_state_v5";
+const UI_KEY = "builder_pro_ui_v5";
+
+/* ===================== State load/save ===================== */
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw);
+    if(!parsed || !parsed.palette || !parsed.selectors || !parsed.html) return null;
+    return parsed;
+  }catch{ return null; }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+let state = loadState() ?? structuredClone(DEFAULT_STATE);
+let activeSelectorId = state.selectors[0]?.id ?? null;
+let activeTab = "typography";
+
+let uiState = (()=> {
+  try{
+    const raw = localStorage.getItem(UI_KEY);
+    if(!raw) return {preview:true, html:true, css:true, focus:true};
+    const v = JSON.parse(raw);
+    return {
+      preview: v.preview !== false,
+      html: v.html !== false,
+      css: v.css !== false,
+      focus: v.focus !== false
+    };
+  }catch{
+    return {preview:true, html:true, css:true, focus:true};
+  }
+})();
+function saveUI(){ localStorage.setItem(UI_KEY, JSON.stringify(uiState)); }
+
+/* ===================== DOM ===================== */
+const els = {
+  toggleFocus: document.getElementById("toggleFocus"),
+
+  selectorSearch: document.getElementById("selectorSearch"),
+  selectorsList: document.getElementById("selectorsList"),
+  selectorsScroll: document.getElementById("selectorsScroll"),
+  activeSelTag: document.getElementById("activeSelTag"),
+  activeSelTag2: document.getElementById("activeSelTag2"),
+
+  tabs: document.getElementById("tabs"),
+  visualControls: document.getElementById("visualControls"),
+
+  propSearch: document.getElementById("propSearch"),
+  propValue: document.getElementById("propValue"),
+  btnAddProp: document.getElementById("btnAddProp"),
+  btnClearProps: document.getElementById("btnClearProps"),
+
+  propsMini: document.getElementById("propsMini"),
+  propCount: document.getElementById("propCount"),
+
+  palette: document.getElementById("palette"),
+
+  ruleCount: document.getElementById("ruleCount"),
+  preview: document.getElementById("preview"),
+
+  htmlEditor: document.getElementById("htmlEditor"),
+  cssEditor: document.getElementById("cssEditor"),
+
+  tagSelect: document.getElementById("tagSelect"),
+  className: document.getElementById("className"),
+  idName: document.getElementById("idName"),
+  btnAddTag: document.getElementById("btnAddTag"),
+  btnAddClass: document.getElementById("btnAddClass"),
+  btnAddId: document.getElementById("btnAddId"),
+
+  panePreview: document.getElementById("panePreview"),
+  paneHtml: document.getElementById("paneHtml"),
+  paneCss: document.getElementById("paneCss"),
+  btnTogglePreview: document.getElementById("btnTogglePreview"),
+  btnToggleHtml: document.getElementById("btnToggleHtml"),
+  btnToggleCss: document.getElementById("btnToggleCss"),
+
+  inspectorTag: document.getElementById("inspectorTag"),
+  btnImportComputed: document.getElementById("btnImportComputed"),
+
+  btnRestorePanels: document.getElementById("btnRestorePanels"),
+  btnOpenPreview: document.getElementById("btnOpenPreview"),
+  btnOpenHtml: document.getElementById("btnOpenHtml"),
+  btnOpenCss: document.getElementById("btnOpenCss"),
+
+  btnSave: document.getElementById("btnSave"),
+  btnLoad: document.getElementById("btnLoad"),
+  btnReset: document.getElementById("btnReset"),
+  btnDownload: document.getElementById("btnDownload"),
+
+  btnImportCssFile: document.getElementById("btnImportCssFile"),
+  fileCss: document.getElementById("fileCss"),
+  btnParseCssNow: document.getElementById("btnParseCssNow"),
+};
+
+const propDatalist = document.getElementById("propDatalist");
+propDatalist.innerHTML = [...new Set(Object.values(PROPERTY_LIBRARY).flat())].sort()
+  .map(p=>`<option value="${escapeHtml(p)}"></option>`).join("");
+
+els.tagSelect.innerHTML = TAGS.map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+
+/* ===================== Focus+Scroll helpers ===================== */
+function setStatus(msg){
+  // Simple toast-like status message
+  const existing = document.getElementById("__status_toast__");
+  if(existing) existing.remove();
+  
+  const toast = document.createElement("div");
+  toast.id = "__status_toast__";
+  toast.textContent = msg;
+  toast.style.cssText = `
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.2);
+    background: rgba(18,26,51,.95);
+    color: white;
+    font-size: 13px;
+    z-index: 99999;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    transition: opacity 0.3s;
+  `;
+  document.body.appendChild(toast);
+  
+  setTimeout(()=>{
+    toast.style.opacity = "0";
+    setTimeout(()=> toast.remove(), 300);
+  }, 2500);
+}
+
+function flash(el){
+  if(!el) return;
+  el.classList.remove("flash");
+  // force reflow
+  void el.offsetWidth;
+  el.classList.add("flash");
+}
+function lineHeightPx(textarea){
+  const lh = getComputedStyle(textarea).lineHeight;
+  const v = parseFloat(lh);
+  return Number.isFinite(v) ? v : 18;
+}
+let __scrollingFocus = false;
+function scrollTextareaToIndex(textarea, idx){
+  try{
+    if(!textarea || __scrollingFocus) return;
+    const txt = textarea.value || "";
+    const safe = Math.max(0, Math.min(Number(idx)||0, txt.length));
+
+    __scrollingFocus = true;
+
+    // compute line height
+    const lineHeight = parseFloat(getComputedStyle(textarea).lineHeight) || 18;
+    const before = txt.slice(0, safe);
+    const line = before.split("\n").length - 1;
+
+    // Try to place caret (doesn't require focus)
+    if(typeof textarea.setSelectionRange === "function"){
+      textarea.setSelectionRange(safe, safe);
+    }
+
+    // scroll so line is near top with a small margin
+    const targetTop = Math.max(0, (line * lineHeight) - (lineHeight * 2));
+    textarea.scrollTop = targetTop;
+  }finally{
+    // release on next frame to avoid re-entrancy
+    requestAnimationFrame(()=>{ __scrollingFocus = false; });
+  }
+}
+
+function buildCssIndex(cssText){
+  const map = new Map(); // selector -> index
+  const css = String(cssText||"");
+  const re = /([^\{]+)\{/g;
+  let m;
+  while((m = re.exec(css))){
+    const raw = (m[1]||"").trim();
+    const start = m.index;
+    if(!raw) continue;
+    raw.split(",").map(s=>s.trim()).filter(Boolean).forEach(sel=>{
+      if(!map.has(sel)) map.set(sel, start);
+    });
+  }
+  return map;
+}
+
+function cssCandidatesFromPayload(payload){
+  const out = [];
+  if(!payload) return out;
+  const sel = (payload.selector||"").trim();
+  const id = (payload.id||"").trim();
+  const classes = Array.isArray(payload.classes) ? payload.classes.filter(Boolean) : [];
+  const tag = (payload.tag||"").trim();
+
+  if(sel) out.push(sel);
+  if(id) out.push("#"+id);
+
+  if(classes.length){
+    // more specific first
+    out.push("." + classes.slice(0,3).map(c=>CSS.escape(c)).join("."));
+    classes.slice(0,8).forEach(c=> out.push("." + c));
+  }
+
+  if(tag) out.push(tag);
+
+  return [...new Set(out.filter(Boolean))];
+}
+
+function findCssRuleIndex(cssText, candidate){
+  const css = String(cssText||"");
+  const needle = String(candidate||"").trim();
+  if(!needle) return -1;
+
+  const index = buildCssIndex(css);
+  if(index.has(needle)) return index.get(needle);
+
+  // Try common formats:
+  // ".btn" might appear in ".btn, .btn-primary {"
+  const esc = needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const re = new RegExp(String.raw`(^|[\s,])` + esc + String.raw`(?=([^\{]*\{))`, "m");
+  const m = re.exec(css);
+  if(m) return m.index;
+
+  // fallback contains
+  let idx = css.indexOf(needle + "{");
+  if(idx === -1) idx = css.indexOf(needle + " {");
+  return idx;
+}
+
+function focusCssForPayload(payload){
+  if(!uiState.focus) return false;
+  const css = els.cssEditor.value || "";
+  const candidates = cssCandidatesFromPayload(payload);
+  for(const c of candidates){
+    const idx = findCssRuleIndex(css, c);
+    if(idx >= 0){
+      scrollTextareaToIndex(els.cssEditor, idx);
+      flash(els.cssEditor);
+      return true;
+    }
+  }
+  return false;
+}
+
+function focusCssForSelector(selector){
+  return focusCssForPayload({selector});
+}
+
+function focusHtmlForPayload(payload){
+  if(!uiState.focus) return false;
+  const html = els.htmlEditor.value || "";
+  if(!html) return false;
+
+  const tries = [];
+  const sel = (payload?.selector||"").trim();
+  const id = (payload?.id||"").trim();
+  const classes = Array.isArray(payload?.classes) ? payload.classes.filter(Boolean) : [];
+  const tag = (payload?.tag||"").trim();
+
+  if(sel) tries.push(sel);
+  if(id) tries.push("#"+id);
+  if(classes.length) tries.push("." + classes[0]);
+  if(tag) tries.push(tag);
+
+  const esc = (s)=> String(s).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+
+  for(const t of tries){
+    if(!t) continue;
+    let idx = -1;
+    try{
+      const s = t.trim();
+      if(s.startsWith("#")){
+        const _id = s.slice(1);
+        idx = html.search(new RegExp(`\\bid=["']${esc(_id)}["']`));
+      }else if(s.startsWith(".")){
+        const cls = s.slice(1);
+        idx = html.search(new RegExp(`\\bclass=["'][^"']*\\b${esc(cls)}\\b`, "i"));
+      }else{
+        const _tag = s.split(/[\s,{:#.]/)[0];
+        if(_tag) idx = html.search(new RegExp(`<\\s*${esc(_tag)}\\b`, "i"));
+      }
+    }catch{}
+    if(idx !== -1){
+      scrollTextareaToIndex(els.htmlEditor, idx);
+      flash(els.htmlEditor);
+      return true;
+    }
+  }
+  return false;
+}
+
+function focusHtmlForSelector(selector){
+  return focusHtmlForPayload({selector});
+}
+
+function focusSelectorInList(selectorId){
+  if(!uiState.focus) return;
+  const el = els.selectorsList?.querySelector(`.selector-item[data-id="${selectorId}"]`);
+  if(el && els.selectorsScroll){
+    el.scrollIntoView({block:"nearest"});
+    flash(el);
+  }
+}
+function highlightPreview(selector){
+  if(!uiState.focus) return;
+  const s = (selector||"").trim();
+  if(!s) return;
+  const iframe = els.preview;
+  const win = iframe?.contentWindow;
+  const doc = iframe?.contentDocument;
+  if(!win || !doc) return;
+
+  // remove old highlight
+  const old = doc.getElementById("__builder_focus__");
+  if(old) old.remove();
+
+  const css = `
+    .__builder_target__{ outline:3px solid rgba(124,92,255,.85) !important; outline-offset:2px !important; }
+    @keyframes __bf{0%{box-shadow:0 0 0 0 rgba(124,92,255,0)}30%{box-shadow:0 0 0 6px rgba(124,92,255,.22)}100%{box-shadow:0 0 0 0 rgba(124,92,255,0)}}
+    .__builder_target__{ animation: __bf .9s ease; }
+  `;
+  const st = doc.createElement("style");
+  st.id="__builder_focus__";
+  st.textContent=css;
+  doc.head.appendChild(st);
+
+  // clear previous class
+  doc.querySelectorAll(".__builder_target__").forEach(n=>n.classList.remove("__builder_target__"));
+
+  const firstSel = s.split(",")[0].trim(); // best-effort
+  let el = null;
+  try{ el = doc.querySelector(firstSel); }catch{ el = null; }
+  if(!el) return;
+  el.classList.add("__builder_target__");
+  try{ el.scrollIntoView({behavior:"smooth", block:"center"}); }catch{}
+}
+
+/* Unified focus */
+function focusAll(payload, selectorId){
+  if(!uiState.focus) return;
+  const selector = (payload?.selector || payload || "").toString();
+  focusSelectorInList(selectorId);
+  focusCssForPayload(typeof payload === "object" ? payload : {selector});
+  focusHtmlForPayload(typeof payload === "object" ? payload : {selector});
+  highlightPreview(selector);
+}
+
+
+/* ===================== Helpers ===================== */
+function getActive(){ return state.selectors.find(s => s.id === activeSelectorId) ?? null; }
+
+function upsertProp(sel, name, value){
+  const n = (name||"").trim();
+  const v = (value||"").trim();
+  if(!n) return;
+  const existing = sel.props.find(p => p.name.trim() === n);
+  if(existing) existing.value = v;
+  else sel.props.push({name:n, value:v});
+}
+function getProp(sel, name){ return sel.props.find(p => p.name.trim() === name)?.value ?? ""; }
+function removeProp(sel, name){ sel.props = sel.props.filter(p => p.name.trim() !== name); }
+
+function normalizeSelector(kind, name){
+  const n = (name||"").trim();
+  if(!n) return null;
+  if(kind === "tag") return n.replace(/\s+/g,"");
+  if(kind === "class") return n.startsWith(".") ? n : "." + n;
+  if(kind === "id") return n.startsWith("#") ? n : "#" + n;
+  return n;
+}
+function selectorKind(sel){
+  if(!sel) return "tag";
+  const s = sel.trim();
+  if(s.startsWith("#")) return "id";
+  if(s.startsWith(".")) return "class";
+  return "tag";
+}
+function addOrActivateSelector(rawSelector){
+  const s = (rawSelector||"").trim();
+  if(!s) return null;
+  const existing = state.selectors.find(x => x.selector === s);
+  if(existing){
+    activeSelectorId = existing.id;
+    return existing;
+  }
+  const kind = selectorKind(s);
+  const obj = { id: uid(), selector: s, kind, props: [] };
+  state.selectors.unshift(obj);
+  activeSelectorId = obj.id;
+  return obj;
+}
+
+function toColorValue(v){
+  if(!v) return null;
+  const s = v.trim();
+  if(/^#([0-9a-fA-F]{6})$/.test(s)) return s;
+  if(/^#([0-9a-fA-F]{3})$/.test(s)){
+    const r=s[1], g=s[2], b=s[3];
+    return `#${r}${r}${g}${g}${b}${b}`;
+  }
+  const m = s.match(/var\((--[^)]+)\)/);
+  if(m){
+    const tok = m[1];
+    const col = state.palette[tok];
+    return toColorValue(col);
+  }
+  return null;
+}
+
+function tokenOptions(){
+  const toks = Object.keys(state.palette);
+  return ["", ...toks].map(t=>`<option value="${escapeHtml(t)}">${t?escapeHtml(t):"(sin token)"}</option>`).join("");
+}
+
+/* ===================== Build CSS + Preview ===================== */
+function buildCssFromState(){
+  const rootVars = Object.entries(state.palette).map(([k,v])=>`  ${k}: ${v};`).join("\n");
+  const rootBlock = `:root{\n${rootVars}\n}\n`;
+
+  const blocks = state.selectors
+    .filter(s => s.selector.trim() && s.props.length)
+    .map(s=>{
+      const body = s.props
+        .filter(p=>p.name.trim() && p.value.trim())
+        .map(p=>`  ${p.name.trim()}: ${p.value.trim()};`)
+        .join("\n");
+      return `${s.selector}{\n${body}\n}\n`;
+    });
+
+  return rootBlock + "\n" + blocks.join("\n");
+}
+
+function buildPreviewDoc(html, css){
+  const inspectorScript = `
+<script>
+  (function(){
+    const OVERLAY_ID = "__inspector_overlay__";
+    const OVERLAY_LABEL_ID = "__inspector_label__";
+
+    function ensureOverlay(){
+      let ov = document.getElementById(OVERLAY_ID);
+      if(!ov){
+        ov = document.createElement("div");
+        ov.id = OVERLAY_ID;
+        ov.style.position = "fixed";
+        ov.style.zIndex = "2147483647";
+        ov.style.pointerEvents = "none";
+        ov.style.border = "2px solid rgba(124,92,255,.9)";
+        ov.style.boxShadow = "0 0 0 9999px rgba(124,92,255,.08)";
+        ov.style.borderRadius = "6px";
+        document.documentElement.appendChild(ov);
+
+        const lb = document.createElement("div");
+        lb.id = OVERLAY_LABEL_ID;
+        lb.style.position = "fixed";
+        lb.style.zIndex = "2147483647";
+        lb.style.pointerEvents = "none";
+        lb.style.padding = "6px 8px";
+        lb.style.borderRadius = "10px";
+        lb.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace";
+        lb.style.fontSize = "12px";
+        lb.style.background = "rgba(10,10,20,.90)";
+        lb.style.color = "white";
+        lb.style.border = "1px solid rgba(0,0,0,.25)";
+        lb.style.boxShadow = "0 10px 30px rgba(0,0,0,.25)";
+        document.documentElement.appendChild(lb);
+      }
+      return ov;
+    }
+
+    function selectorFor(el){
+      if(!el || el.nodeType !== 1) return "";
+      const tag = el.tagName.toLowerCase();
+      const id = el.id ? ("#" + CSS.escape(el.id)) : "";
+      if(id) return id;
+      const cls = (el.classList && el.classList.length)
+        ? ("." + Array.from(el.classList).slice(0,3).map(c=>CSS.escape(c)).join("."))
+        : "";
+      if(cls) return cls;
+      return tag;
+    }
+
+    function getRect(el){
+      const r = el.getBoundingClientRect();
+      return {x:r.left, y:r.top, w:r.width, h:r.height};
+    }
+
+    function setOverlay(el){
+      const ov = ensureOverlay();
+      const lb = document.getElementById(OVERLAY_LABEL_ID);
+      const r = getRect(el);
+
+      ov.style.left = r.x + "px";
+      ov.style.top = r.y + "px";
+      ov.style.width = r.w + "px";
+      ov.style.height = r.h + "px";
+
+      const sel = selectorFor(el);
+      lb.textContent = sel || el.tagName.toLowerCase();
+      const px = Math.max(8, r.x);
+      const py = Math.max(8, r.y - 34);
+      lb.style.left = px + "px";
+      lb.style.top = py + "px";
+    }
+
+    function post(type, payload){
+      parent.postMessage({__inspector:true, type, payload}, "*");
+    }
+
+    function pick(x,y){ return document.elementFromPoint(x,y); }
+
+    document.addEventListener("pointermove", (e)=>{
+      const el = pick(e.clientX, e.clientY);
+      if(!el || el === document.documentElement || el === document.body) return;
+      setOverlay(el);
+      post("hover", { selector: selectorFor(el), tag: el.tagName.toLowerCase() });
+    }, true);
+
+    document.addEventListener("click", (e)=>{
+      e.preventDefault();
+      e.stopPropagation();
+      const el = pick(e.clientX, e.clientY);
+      if(!el || el === document.documentElement || el === document.body) return;
+      setOverlay(el);
+
+      const selector = selectorFor(el);
+      const tag = el.tagName.toLowerCase();
+      const cs = getComputedStyle(el);
+      const take = (k)=> cs.getPropertyValue(k).trim();
+      const computed = {
+        color: take("color"),
+        backgroundColor: take("background-color"),
+        fontSize: take("font-size"),
+        fontWeight: take("font-weight"),
+        lineHeight: take("line-height"),
+        padding: take("padding"),
+        margin: take("margin"),
+        borderRadius: take("border-radius"),
+        border: take("border"),
+        display: take("display"),
+        gap: take("gap"),
+        justifyContent: take("justify-content"),
+        alignItems: take("align-items"),
+        boxShadow: take("box-shadow")
+      };
+
+      post("select", { selector, tag, id: (el.id||""), classes: Array.from(el.classList||[]), computed });
+    }, true);
+  })();
+<\/script>
+`.trim();
+
+  return `
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+${css}
+</style>
+</head>
+<body>
+${html}
+${inspectorScript}
+</body>
+</html>`.trim();
+}
+
+function renderPreview(){
+  const doc = buildPreviewDoc(els.htmlEditor.value, els.cssEditor.value);
+  els.preview.srcdoc = doc;
+  // after load, try to highlight again
+  setTimeout(()=> highlightPreview(getActive()?.selector), 80);
+}
+
+function updateRuleCountFromCss(cssText){
+  const count = (cssText.match(/{/g) || []).length;
+  els.ruleCount.textContent = String(Math.max(0, count - 1));
+}
+
+/* ===================== UI Panels ===================== */
+function applyPaneState(){
+  els.panePreview.classList.toggle("collapsed", !uiState.preview);
+  els.paneHtml.classList.toggle("collapsed", !uiState.html);
+  els.paneCss.classList.toggle("collapsed", !uiState.css);
+
+  els.btnTogglePreview.textContent = uiState.preview ? "Ocultar" : "Mostrar";
+  els.btnToggleHtml.textContent = uiState.html ? "Ocultar" : "Mostrar";
+  els.btnToggleCss.textContent = uiState.css ? "Ocultar" : "Mostrar";
+
+  if(els.toggleFocus){
+    els.toggleFocus.checked = !!uiState.focus;
+  }
+
+  saveUI();
+  if(uiState.preview) setTimeout(renderPreview, 0);
+}
+
+/* ===================== Render lists ===================== */
+function renderSelectors(){
+  const q = els.selectorSearch.value.trim().toLowerCase();
+  const items = state.selectors.filter(s => !q || s.selector.toLowerCase().includes(q));
+
+  els.selectorsList.innerHTML = items.map(s => {
+    const active = s.id === activeSelectorId ? "active" : "";
+    return `
+      <div class="selector-item ${active}" data-id="${s.id}">
+        <div style="min-width:0">
+          <div><code>${escapeHtml(s.selector)}</code></div>
+          <div class="meta">${s.props.length} props</div>
+        </div>
+        <div class="tag">${escapeHtml(s.kind)}</div>
+      </div>
+    `;
+  }).join("");
+
+  const active = getActive();
+  els.activeSelTag.textContent = active ? active.selector : "—";
+  els.activeSelTag2.textContent = active ? active.selector : "—";
+
+  [...els.selectorsList.querySelectorAll(".selector-item")].forEach(el=>{
+    el.addEventListener("click", ()=>{
+      activeSelectorId = el.dataset.id;
+      renderAll();
+      const a = getActive();
+      if(a) focusAll(a.selector, a.id);
+    });
+    el.addEventListener("contextmenu", (e)=>{
+      e.preventDefault();
+      const id = el.dataset.id;
+      const sel = state.selectors.find(s=>s.id===id);
+      if(!sel) return;
+      const ok = confirm(`¿Eliminar selector ${sel.selector}?`);
+      if(ok){
+        state.selectors = state.selectors.filter(s=>s.id!==id);
+        if(activeSelectorId === id){ activeSelectorId = state.selectors[0]?.id ?? null; }
+        renderAll();
+      }
+    });
+  });
+}
+
+function renderTabs(){
+  [...els.tabs.querySelectorAll(".tab")].forEach(t=>{
+    t.classList.toggle("active", t.dataset.tab === activeTab);
+    t.onclick = ()=>{ activeTab = t.dataset.tab; renderAll(); };
+  });
+}
+
+/* ===================== Visual controls ===================== */
+/* (misma lógica que tu versión; recortado por tamaño aquí -> se mantiene igual) */
+
+/* ---- START: Visual controls code (copiado de tu base) ---- */
+function bindSelect(sel, propName, selectId){
+  const el = document.getElementById(selectId);
+  if(!el) return;
+  el.onchange = ()=>{
+    const v = el.value;
+    if(!v) removeProp(sel, propName);
+    else upsertProp(sel, propName, v);
+    syncCssEditorFromState();
+    focusAll(sel.selector, sel.id);
+  };
+}
+function setSelectValue(id, value){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(value === undefined || value === null) return;
+  const opts = [...el.options].map(o=>o.value);
+  if(opts.includes(value)) el.value = value;
+  else el.value = "";
+}
+function bindSeg(sel, propName, segId, opts={}){
+  const seg = document.getElementById(segId);
+  if(!seg) return;
+  const buttons = [...seg.querySelectorAll("button")];
+  const cur = getProp(sel, propName);
+  buttons.forEach(b=>b.classList.toggle("active", b.dataset.val === cur));
+  buttons.forEach(b=>{
+    b.onclick = ()=>{
+      const v = b.dataset.val;
+      if(v === "" && !opts.allowEmpty) removeProp(sel, propName);
+      else v === "" ? removeProp(sel, propName) : upsertProp(sel, propName, v);
+      buttons.forEach(x=>x.classList.toggle("active", x===b));
+      syncCssEditorFromState();
+      focusAll(sel.selector, sel.id);
+    };
+  });
+}
+
+function bindColorTriple(sel, propName, colorId, tokenId, rawId, extra={}){
+  const colorEl = document.getElementById(colorId);
+  const tokenEl = document.getElementById(tokenId);
+  const rawEl = document.getElementById(rawId);
+
+  const readExisting = ()=>{
+    const v1 = getProp(sel, propName);
+    if(v1) return v1;
+    if(extra.fallbackProp){
+      const v2 = getProp(sel, extra.fallbackProp);
+      if(v2) return v2;
+    }
+    return "";
+  };
+
+  const existing = readExisting();
+  rawEl.value = existing;
+
+  const exColor = toColorValue(existing);
+  if(exColor) colorEl.value = exColor;
+
+  if(existing.startsWith("var(")){
+    const tok = existing.match(/var\((--[^)]+)\)/)?.[1];
+    if(tok) tokenEl.value = tok;
+  }
+
+  colorEl.oninput = ()=>{
+    const hex = colorEl.value;
+    rawEl.value = hex;
+    tokenEl.value = "";
+    upsertProp(sel, propName, hex);
+    if(extra.fallbackProp) removeProp(sel, extra.fallbackProp);
+    syncCssEditorFromState();
+    focusAll(sel.selector, sel.id);
+  };
+
+  tokenEl.onchange = ()=>{
+    const tok = tokenEl.value;
+    if(!tok) return;
+    const v = `var(${tok})`;
+    rawEl.value = v;
+    upsertProp(sel, propName, v);
+    if(extra.fallbackProp) removeProp(sel, extra.fallbackProp);
+    syncCssEditorFromState();
+    focusAll(sel.selector, sel.id);
+  };
+
+  rawEl.oninput = ()=>{
+    const v = rawEl.value.trim();
+    if(!v){
+      removeProp(sel, propName);
+      if(extra.fallbackProp) removeProp(sel, extra.fallbackProp);
+      renderAll();
+      return;
+    }
+    upsertProp(sel, propName, v);
+    if(extra.fallbackProp) removeProp(sel, extra.fallbackProp);
+    const c = toColorValue(v);
+    if(c) colorEl.value = c;
+    syncCssEditorFromState();
+    focusAll(sel.selector, sel.id);
+  };
+}
+
+function parseQuad(v){
+  if(!v) return ["","","",""];
+  const parts = v.trim().split(/\s+/);
+  if(parts.length===1) return [parts[0],parts[0],parts[0],parts[0]];
+  if(parts.length===2) return [parts[0],parts[1],parts[0],parts[1]];
+  if(parts.length===3) return [parts[0],parts[1],parts[2],parts[1]];
+  if(parts.length>=4) return [parts[0],parts[1],parts[2],parts[3]];
+  return ["","","",""];
+}
+function prefillSpacing(sel, propName, tId,rId,bId,lId){
+  const v = getProp(sel, propName);
+  const [t,r,b,l] = parseQuad(v);
+  document.getElementById(tId).value = t;
+  document.getElementById(rId).value = r;
+  document.getElementById(bId).value = b;
+  document.getElementById(lId).value = l;
+}
+function readQuad(tId,rId,bId,lId){
+  const t = document.getElementById(tId).value.trim() || "0";
+  const r = document.getElementById(rId).value.trim() || "0";
+  const b = document.getElementById(bId).value.trim() || "0";
+  const l = document.getElementById(lId).value.trim() || "0";
+  return `${t} ${r} ${b} ${l}`;
+}
+
+function renderVisualControls(){
+  const sel = getActive();
+  if(!sel){ els.visualControls.innerHTML = `<div class="muted">No hay selector activo.</div>`; return; }
+
+  if(activeTab === "typography"){
+    const colorVal = getProp(sel,"color") || "";
+    els.visualControls.innerHTML = `
+      <div class="control">
+        <div class="top"><div class="title">Color de texto <span class="kbd">color</span></div></div>
+        <div class="colorline">
+          <input type="color" id="txtColor" value="${toColorValue(colorVal) || "#ffffff"}" />
+          <select id="txtColorToken">${tokenOptions()}</select>
+          <input id="txtColorRaw" placeholder="var(--primary) o #RRGGBB" value="${escapeHtml(colorVal)}" />
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="top"><div class="title">Tipografía</div></div>
+        <div class="split">
+          <div>
+            <label class="mini">Fuente</label>
+            <select id="fontFamily">
+              <option value="">(sin cambiar)</option>
+              <option value="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial">System UI</option>
+              <option value="Georgia, 'Times New Roman', Times, serif">Serif</option>
+              <option value="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace">Monospace</option>
+            </select>
+          </div>
+          <div>
+            <label class="mini">Tamaño</label>
+            <select id="fontSize">
+              <option value="">(sin cambiar)</option>
+              ${[10,12,14,16,18,20,24,28,32,40,48].map(x=>`<option value="${x}px">${x}px</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="split" style="margin-top:10px">
+          <div>
+            <label class="mini">Peso</label>
+            <select id="fontWeight">
+              <option value="">(sin cambiar)</option>
+              ${[300,400,500,600,700,800,900].map(x=>`<option value="${x}">${x}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="mini">Altura de línea</label>
+            <select id="lineHeight">
+              <option value="">(sin cambiar)</option>
+              ${[1,1.1,1.2,1.3,1.4,1.5,1.6,1.8,2].map(x=>`<option value="${x}">${x}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label class="mini">Alineación</label>
+          <div class="seg" id="textAlignSeg">
+            <button type="button" data-val="left">Izq</button>
+            <button type="button" data-val="center">Centro</button>
+            <button type="button" data-val="right">Der</button>
+            <button type="button" data-val="justify">Just</button>
+          </div>
+        </div>
+      </div>
+    `;
+    bindColorTriple(sel, "color", "txtColor", "txtColorToken", "txtColorRaw");
+    bindSelect(sel, "font-family", "fontFamily");
+    bindSelect(sel, "font-size", "fontSize");
+    bindSelect(sel, "font-weight", "fontWeight");
+    bindSelect(sel, "line-height", "lineHeight");
+    bindSeg(sel, "text-align", "textAlignSeg");
+    setSelectValue("fontFamily", getProp(sel,"font-family"));
+    setSelectValue("fontSize", getProp(sel,"font-size"));
+    setSelectValue("fontWeight", getProp(sel,"font-weight"));
+    setSelectValue("lineHeight", getProp(sel,"line-height"));
+  }
+
+  if(activeTab === "box"){
+    const bgVal = getProp(sel, "background") || getProp(sel,"background-color") || "";
+    const bcVal = getProp(sel, "border-color") || "";
+    els.visualControls.innerHTML = `
+      <div class="control">
+        <div class="top"><div class="title">Fondo <span class="kbd">background</span></div></div>
+        <div class="colorline">
+          <input type="color" id="bgColor" value="${toColorValue(bgVal) || "#ffffff"}" />
+          <select id="bgToken">${tokenOptions()}</select>
+          <input id="bgRaw" placeholder="var(--bg) o #RRGGBB" value="${escapeHtml(bgVal)}" />
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="top"><div class="title">Espaciado</div></div>
+
+        <label class="mini">Padding (t r b l)</label>
+        <div class="quad">
+          <input id="padT" placeholder="0" />
+          <input id="padR" placeholder="0" />
+          <input id="padB" placeholder="0" />
+          <input id="padL" placeholder="0" />
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="applyPadding">Aplicar</button>
+          <button class="btn" id="clearPadding">Quitar</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="mini">Margin (t r b l)</label>
+        <div class="quad">
+          <input id="marT" placeholder="0" />
+          <input id="marR" placeholder="0" />
+          <input id="marB" placeholder="0" />
+          <input id="marL" placeholder="0" />
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="applyMargin">Aplicar</button>
+          <button class="btn" id="clearMargin">Quitar</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="top"><div class="title">Borde</div></div>
+
+        <div class="split">
+          <div>
+            <label class="mini">Grosor</label>
+            <select id="borderWidth">
+              <option value="">(sin cambiar)</option>
+              ${["0","1px","2px","3px","4px","6px"].map(v=>`<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="mini">Estilo</label>
+            <select id="borderStyle">
+              <option value="">(sin cambiar)</option>
+              ${["solid","dashed","dotted","none"].map(v=>`<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label class="mini">Radio</label>
+          <select id="borderRadius">
+            <option value="">(sin cambiar)</option>
+            ${["0","6px","10px","12px","16px","20px","24px","999px"].map(v=>`<option value="${v}">${v}</option>`).join("")}
+          </select>
+        </div>
+
+        <div style="margin-top:10px">
+          <label class="mini">Color borde</label>
+          <div class="colorline">
+            <input type="color" id="borderColor" value="${toColorValue(bcVal) || "#000000"}" />
+            <select id="borderToken">${tokenOptions()}</select>
+            <input id="borderRaw" placeholder="#000 o var(--muted)" value="${escapeHtml(bcVal)}" />
+          </div>
+        </div>
+      </div>
+    `;
+
+    bindColorTriple(sel, "background", "bgColor", "bgToken", "bgRaw", {fallbackProp:"background-color"});
+    bindColorTriple(sel, "border-color", "borderColor", "borderToken", "borderRaw");
+
+    prefillSpacing(sel, "padding", "padT","padR","padB","padL");
+    prefillSpacing(sel, "margin", "marT","marR","marB","marL");
+
+    document.getElementById("applyPadding").onclick = ()=>{
+      upsertProp(sel, "padding", readQuad("padT","padR","padB","padL"));
+      syncCssEditorFromState();
+      focusAll(sel.selector, sel.id);
+    };
+    document.getElementById("clearPadding").onclick = ()=>{ removeProp(sel, "padding"); renderAll(); focusAll(sel.selector, sel.id); };
+
+    document.getElementById("applyMargin").onclick = ()=>{
+      upsertProp(sel, "margin", readQuad("marT","marR","marB","marL"));
+      syncCssEditorFromState();
+      focusAll(sel.selector, sel.id);
+    };
+    document.getElementById("clearMargin").onclick = ()=>{ removeProp(sel, "margin"); renderAll(); focusAll(sel.selector, sel.id); };
+
+    bindSelect(sel, "border-width", "borderWidth");
+    bindSelect(sel, "border-style", "borderStyle");
+    bindSelect(sel, "border-radius", "borderRadius");
+
+    setSelectValue("borderWidth", getProp(sel,"border-width"));
+    setSelectValue("borderStyle", getProp(sel,"border-style"));
+    setSelectValue("borderRadius", getProp(sel,"border-radius"));
+  }
+
+  if(activeTab === "layout"){
+    els.visualControls.innerHTML = `
+      <div class="control">
+        <div class="top"><div class="title">Display</div></div>
+        <div class="split">
+          <div>
+            <label class="mini">Modo</label>
+            <select id="display">
+              <option value="">(sin cambiar)</option>
+              ${["block","inline","inline-block","flex","grid","none"].map(v=>`<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="mini">Gap</label>
+            <select id="gap">
+              <option value="">(sin cambiar)</option>
+              ${["0","6px","8px","10px","12px","16px","20px","24px"].map(v=>`<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="top"><div class="title">Flex</div></div>
+        <div class="triplet">
+          <div>
+            <label class="mini">Dirección</label>
+            <select id="flexDirection">
+              <option value="">(sin cambiar)</option>
+              ${["row","row-reverse","column","column-reverse"].map(v=>`<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="mini">Justify</label>
+            <select id="justifyContent">
+              <option value="">(sin cambiar)</option>
+              ${["flex-start","center","flex-end","space-between","space-around","space-evenly"].map(v=>`<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="mini">Align</label>
+            <select id="alignItems">
+              <option value="">(sin cambiar)</option>
+              ${["stretch","flex-start","center","flex-end","baseline"].map(v=>`<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+      </div>
+    `;
+
+    setSelectValue("display", getProp(sel,"display"));
+    setSelectValue("gap", getProp(sel,"gap"));
+    setSelectValue("flexDirection", getProp(sel,"flex-direction"));
+    setSelectValue("justifyContent", getProp(sel,"justify-content"));
+    setSelectValue("alignItems", getProp(sel,"align-items"));
+
+    bindSelect(sel, "display", "display");
+    bindSelect(sel, "gap", "gap");
+    bindSelect(sel, "flex-direction", "flexDirection");
+    bindSelect(sel, "justify-content", "justifyContent");
+    bindSelect(sel, "align-items", "alignItems");
+  }
+
+  if(activeTab === "effects"){
+    els.visualControls.innerHTML = `
+      <div class="control">
+        <div class="top"><div class="title">Opacidad</div></div>
+        <div class="split">
+          <div>
+            <label class="mini">0-1</label>
+            <input id="opacity" type="range" min="0" max="1" step="0.01" />
+          </div>
+          <div>
+            <label class="mini">Texto</label>
+            <input id="opacityText" placeholder="0.85" />
+          </div>
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="top"><div class="title">Sombra rápida</div></div>
+        <div class="seg" id="shadowSeg">
+          <button type="button" data-val="">Ninguna</button>
+          <button type="button" data-val="0 6px 18px rgba(0,0,0,.12)">Suave</button>
+          <button type="button" data-val="0 12px 30px rgba(0,0,0,.18)">Media</button>
+          <button type="button" data-val="0 18px 50px rgba(0,0,0,.22)">Fuerte</button>
+        </div>
+        <div style="margin-top:10px">
+          <label class="mini">Custom</label>
+          <input id="boxShadowRaw" placeholder="0 10px 30px rgba(0,0,0,.15)" />
+        </div>
+      </div>
+    `;
+
+    const op = getProp(sel,"opacity");
+    const opVal = clamp01(parseFloat(op || "1"));
+    const opRange = document.getElementById("opacity");
+    const opText = document.getElementById("opacityText");
+    opRange.value = String(opVal);
+    opText.value = op ? op : String(opVal);
+
+    opRange.oninput = ()=>{
+      upsertProp(sel,"opacity", opRange.value);
+      opText.value = opRange.value;
+      syncCssEditorFromState();
+      focusAll(sel.selector, sel.id);
+    };
+    opText.oninput = ()=>{
+      const v = opText.value.trim();
+      if(!v){ removeProp(sel,"opacity"); renderAll(); focusAll(sel.selector, sel.id); return; }
+      upsertProp(sel,"opacity", v);
+      syncCssEditorFromState();
+      focusAll(sel.selector, sel.id);
+    };
+
+    bindSeg(sel, "box-shadow", "shadowSeg", {allowEmpty:true});
+    const bs = getProp(sel,"box-shadow");
+    document.getElementById("boxShadowRaw").value = bs;
+    document.getElementById("boxShadowRaw").oninput = ()=>{
+      const v = document.getElementById("boxShadowRaw").value.trim();
+      if(!v) removeProp(sel,"box-shadow");
+      else upsertProp(sel,"box-shadow", v);
+      syncCssEditorFromState();
+      focusAll(sel.selector, sel.id);
+    };
+  }
+
+  if(activeTab === "animations"){
+    const animationPresets = [
+      { name: "Fade In", code: "@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }", animation: "fadeIn 1s ease" },
+      { name: "Slide Right", code: "@keyframes slideRight { from { transform: translateX(-100%); } to { transform: translateX(0); } }", animation: "slideRight 0.8s ease" },
+      { name: "Bounce", code: "@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }", animation: "bounce 1s ease infinite" },
+      { name: "Rotate", code: "@keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }", animation: "rotate 2s linear infinite" },
+      { name: "Pulse", code: "@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }", animation: "pulse 1.5s ease infinite" },
+      { name: "Shake", code: "@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }", animation: "shake 0.5s ease" }
+    ];
+
+    const presetButtons = animationPresets.map(p => 
+      `<button class="btn" data-animation='${JSON.stringify(p).replace(/'/g,"&apos;")}'>${p.name}</button>`
+    ).join("");
+
+    els.visualControls.innerHTML = `
+      <div class="control">
+        <div class="top"><div class="title">Presets de Animación</div></div>
+        <div class="hint">Haz clic en un preset para añadirlo automáticamente</div>
+        <div class="btnrow" style="margin-top:10px">
+          ${presetButtons}
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="top"><div class="title">Animación Personalizada</div></div>
+        <div>
+          <label class="mini">Nombre</label>
+          <input id="animName" placeholder="fadeIn, bounce, etc..." />
+        </div>
+        <div class="split" style="margin-top:10px">
+          <div>
+            <label class="mini">Duración</label>
+            <input id="animDuration" placeholder="1s, 500ms..." />
+          </div>
+          <div>
+            <label class="mini">Timing</label>
+            <select id="animTiming">
+              <option value="">ease</option>
+              <option value="linear">linear</option>
+              <option value="ease-in">ease-in</option>
+              <option value="ease-out">ease-out</option>
+              <option value="ease-in-out">ease-in-out</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label class="mini">Iteraciones</label>
+          <select id="animIteration">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="infinite">infinite</option>
+          </select>
+        </div>
+        <button class="btn primary" id="applyAnim" style="margin-top:10px">Aplicar Animación</button>
+        <div class="hint" style="margin-top:8px">Formato: animation: nombre duración timing iteración</div>
+      </div>
+
+      <div class="control">
+        <div class="top"><div class="title">Transition</div></div>
+        <input id="transitionRaw" placeholder="all 0.3s ease, transform 0.5s" />
+        <button class="btn primary" id="applyTransition" style="margin-top:8px">Aplicar Transition</button>
+      </div>
+    `;
+
+    // Preset buttons
+    document.querySelectorAll("button[data-animation]").forEach(btn => {
+      btn.onclick = ()=>{
+        try{
+          const preset = JSON.parse(btn.dataset.animation);
+          const css = els.cssEditor.value;
+          if(!css.includes(preset.code)){
+            els.cssEditor.value = css + "\n\n" + preset.code;
+          }
+          upsertProp(sel, "animation", preset.animation);
+          syncCssEditorFromState();
+          renderAll();
+          focusAll(sel.selector, sel.id);
+          setStatus(`✅ Animación ${preset.name} aplicada`);
+        }catch(e){console.error(e);}
+      };
+    });
+
+    // Custom animation
+    document.getElementById("applyAnim").onclick = ()=>{
+      const name = document.getElementById("animName").value.trim();
+      const duration = document.getElementById("animDuration").value.trim() || "1s";
+      const timing = document.getElementById("animTiming").value || "ease";
+      const iteration = document.getElementById("animIteration").value || "1";
+      
+      if(!name){ setStatus("❌ Ingresa un nombre de animación"); return; }
+      
+      const animValue = `${name} ${duration} ${timing} ${iteration}`.trim();
+      upsertProp(sel, "animation", animValue);
+      syncCssEditorFromState();
+      renderAll();
+      focusAll(sel.selector, sel.id);
+      setStatus(`✅ Animación aplicada: ${animValue}`);
+    };
+
+    // Transition
+    const currentTransition = getProp(sel, "transition");
+    document.getElementById("transitionRaw").value = currentTransition;
+    document.getElementById("applyTransition").onclick = ()=>{
+      const v = document.getElementById("transitionRaw").value.trim();
+      if(!v){ removeProp(sel, "transition"); }
+      else { upsertProp(sel, "transition", v); }
+      syncCssEditorFromState();
+      renderAll();
+      focusAll(sel.selector, sel.id);
+      setStatus("✅ Transition aplicada");
+    };
+  }
+
+  if(activeTab === "parallax"){
+    els.visualControls.innerHTML = `
+      <div class="control">
+        <div class="top"><div class="title">Background Parallax</div></div>
+        <div class="hint">Efecto parallax para fondos de imagen</div>
+        <button class="btn primary" id="applyBgParallax" style="margin-top:8px">Aplicar Background Parallax</button>
+        <div class="hint" style="margin-top:8px">Aplica: background-attachment: fixed, background-size: cover, background-position: center</div>
+      </div>
+
+      <div class="control">
+        <div class="top"><div class="title">Transform 3D</div></div>
+        <div>
+          <label class="mini">transform</label>
+          <input id="transformRaw" placeholder="rotate(45deg), scale(1.2), translateZ(10px)..." />
+        </div>
+        <div class="split" style="margin-top:10px">
+          <div>
+            <label class="mini">transform-origin</label>
+            <input id="transformOrigin" placeholder="center, top left..." />
+          </div>
+          <div>
+            <label class="mini">transform-style</label>
+            <select id="transformStyle">
+              <option value="">flat</option>
+              <option value="preserve-3d">preserve-3d</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn primary" id="applyTransform" style="margin-top:8px">Aplicar Transform</button>
+      </div>
+
+      <div class="control">
+        <div class="top"><div class="title">Perspective</div></div>
+        <div class="split">
+          <div>
+            <label class="mini">perspective</label>
+            <input id="perspectiveVal" placeholder="1000px, 500px..." />
+          </div>
+          <div>
+            <label class="mini">perspective-origin</label>
+            <input id="perspectiveOrigin" placeholder="center, 50% 50%..." />
+          </div>
+        </div>
+        <button class="btn primary" id="applyPerspective" style="margin-top:8px">Aplicar Perspective</button>
+      </div>
+
+      <div class="control">
+        <div class="top"><div class="title">Presets Rápidos</div></div>
+        <div class="btnrow">
+          <button class="btn" id="preset3dCard">Card 3D</button>
+          <button class="btn" id="presetRotate3d">Rotar 3D</button>
+          <button class="btn" id="presetFloating">Flotante</button>
+        </div>
+      </div>
+    `;
+
+    // Background Parallax
+    document.getElementById("applyBgParallax").onclick = ()=>{
+      upsertProp(sel, "background-attachment", "fixed");
+      upsertProp(sel, "background-size", "cover");
+      upsertProp(sel, "background-position", "center");
+      syncCssEditorFromState();
+      renderAll();
+      focusAll(sel.selector, sel.id);
+      setStatus("✅ Background Parallax aplicado");
+    };
+
+    // Transform
+    const currentTransform = getProp(sel, "transform");
+    const currentTransformOrigin = getProp(sel, "transform-origin");
+    const currentTransformStyle = getProp(sel, "transform-style");
+    document.getElementById("transformRaw").value = currentTransform;
+    document.getElementById("transformOrigin").value = currentTransformOrigin;
+    document.getElementById("transformStyle").value = currentTransformStyle;
+
+    document.getElementById("applyTransform").onclick = ()=>{
+      const transform = document.getElementById("transformRaw").value.trim();
+      const origin = document.getElementById("transformOrigin").value.trim();
+      const style = document.getElementById("transformStyle").value;
+
+      if(transform){ upsertProp(sel, "transform", transform); }
+      else { removeProp(sel, "transform"); }
+
+      if(origin){ upsertProp(sel, "transform-origin", origin); }
+      else { removeProp(sel, "transform-origin"); }
+
+      if(style){ upsertProp(sel, "transform-style", style); }
+      else { removeProp(sel, "transform-style"); }
+
+      syncCssEditorFromState();
+      renderAll();
+      focusAll(sel.selector, sel.id);
+      setStatus("✅ Transform aplicado");
+    };
+
+    // Perspective
+    const currentPerspective = getProp(sel, "perspective");
+    const currentPerspectiveOrigin = getProp(sel, "perspective-origin");
+    document.getElementById("perspectiveVal").value = currentPerspective;
+    document.getElementById("perspectiveOrigin").value = currentPerspectiveOrigin;
+
+    document.getElementById("applyPerspective").onclick = ()=>{
+      const persp = document.getElementById("perspectiveVal").value.trim();
+      const origin = document.getElementById("perspectiveOrigin").value.trim();
+
+      if(persp){ upsertProp(sel, "perspective", persp); }
+      else { removeProp(sel, "perspective"); }
+
+      if(origin){ upsertProp(sel, "perspective-origin", origin); }
+      else { removeProp(sel, "perspective-origin"); }
+
+      syncCssEditorFromState();
+      renderAll();
+      focusAll(sel.selector, sel.id);
+      setStatus("✅ Perspective aplicada");
+    };
+
+    // Presets
+    document.getElementById("preset3dCard").onclick = ()=>{
+      upsertProp(sel, "transform", "rotateY(10deg) rotateX(10deg)");
+      upsertProp(sel, "transform-style", "preserve-3d");
+      upsertProp(sel, "transition", "transform 0.3s ease");
+      syncCssEditorFromState();
+      renderAll();
+      focusAll(sel.selector, sel.id);
+      setStatus("✅ Preset Card 3D aplicado");
+    };
+
+    document.getElementById("presetRotate3d").onclick = ()=>{
+      upsertProp(sel, "transform", "perspective(1000px) rotateY(0deg)");
+      upsertProp(sel, "transform-style", "preserve-3d");
+      upsertProp(sel, "transition", "transform 0.6s ease");
+      syncCssEditorFromState();
+      renderAll();
+      focusAll(sel.selector, sel.id);
+      setStatus("✅ Preset Rotar 3D aplicado (cambia rotateY para ver efecto)");
+    };
+
+    document.getElementById("presetFloating").onclick = ()=>{
+      const floatKeyframes = `@keyframes floating {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}`;
+      const css = els.cssEditor.value;
+      if(!css.includes("@keyframes floating")){
+        els.cssEditor.value = css + "\n\n" + floatKeyframes;
+      }
+      upsertProp(sel, "animation", "floating 3s ease-in-out infinite");
+      syncCssEditorFromState();
+      renderAll();
+      focusAll(sel.selector, sel.id);
+      setStatus("✅ Preset Flotante aplicado");
+    };
+  }
+
+  if(activeTab === "interaction"){
+    els.visualControls.innerHTML = `
+      <div class="control">
+        <div class="top"><div class="title">Interacción</div></div>
+        <div class="split">
+          <div>
+            <label class="mini">cursor</label>
+            <select id="cursor">
+              <option value="">(sin cambiar)</option>
+              ${["default","pointer","text","move","grab","not-allowed"].map(v=>`<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="mini">user-select</label>
+            <select id="userSelect">
+              <option value="">(sin cambiar)</option>
+              ${["auto","none","text","all"].map(v=>`<option value="${v}">${v}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label class="mini">pointer-events</label>
+          <select id="pointerEvents">
+            <option value="">(sin cambiar)</option>
+            <option value="auto">auto</option>
+            <option value="none">none</option>
+          </select>
+        </div>
+      </div>
+    `;
+
+    setSelectValue("cursor", getProp(sel,"cursor"));
+    setSelectValue("userSelect", getProp(sel,"user-select"));
+    setSelectValue("pointerEvents", getProp(sel,"pointer-events"));
+
+    bindSelect(sel, "cursor", "cursor");
+    bindSelect(sel, "user-select", "userSelect");
+    bindSelect(sel, "pointer-events", "pointerEvents");
+  }
+}
+/* ---- END: Visual controls code ---- */
+
+/* ===================== Palette ===================== */
+function renderPalette(){
+  const entries = Object.entries(state.palette);
+  els.palette.innerHTML = entries.map(([tok,val])=>`
+    <div class="control" style="margin:0">
+      <div class="top"><div class="title"><span class="kbd">${escapeHtml(tok)}</span></div></div>
+      <div class="colorline" style="grid-template-columns:44px 1fr 1fr">
+        <input type="color" data-pick="${escapeHtml(tok)}" value="${toColorValue(val) || "#ffffff"}" />
+        <input data-raw="${escapeHtml(tok)}" value="${escapeHtml(val)}" />
+        <button class="btn" data-use="${escapeHtml(tok)}">Usar</button>
+      </div>
+    </div>
+  `).join("");
+
+  [...els.palette.querySelectorAll("input[data-pick]")].forEach(inp=>{
+    inp.oninput = ()=>{
+      const tok = inp.dataset.pick;
+      state.palette[tok] = inp.value;
+      syncCssEditorFromState();
+      focusAll(getActive()?.selector, getActive()?.id);
+    };
+  });
+
+  [...els.palette.querySelectorAll("input[data-raw]")].forEach(inp=>{
+    inp.oninput = ()=>{
+      const tok = inp.dataset.raw;
+      state.palette[tok] = inp.value.trim();
+      syncCssEditorFromState();
+      focusAll(getActive()?.selector, getActive()?.id);
+    };
+  });
+
+  [...els.palette.querySelectorAll("button[data-use]")].forEach(btn=>{
+    btn.onclick = ()=>{
+      const tok = btn.dataset.use;
+      els.propValue.value = `var(${tok})`;
+      toast(`Copiado: var(${tok})`);
+    };
+  });
+}
+
+/* ===================== Props mini ===================== */
+function renderPropsMini(){
+  const sel = getActive();
+  if(!sel){
+    els.propsMini.innerHTML = `<div class="muted">—</div>`;
+    els.propCount.textContent = "0";
+    return;
+  }
+  els.propCount.textContent = String(sel.props.length);
+
+  els.propsMini.innerHTML = sel.props.map((p, idx)=>`
+    <div class="prop-pill" data-prow="${idx}">
+      <div>
+        <div class="name">${escapeHtml(p.name)}</div>
+        <div class="val">${escapeHtml(p.value)}</div>
+      </div>
+      <div class="row" style="gap:8px">
+        <input data-edit-name="${idx}" value="${escapeHtml(p.name)}" />
+        <input data-edit-val="${idx}" value="${escapeHtml(p.value)}" />
+      </div>
+      <button class="btn bad x" data-del="${idx}">X</button>
+    </div>
+  `).join("") || `<div class="muted">Aún no hay propiedades.</div>`;
+
+  [...els.propsMini.querySelectorAll("[data-del]")].forEach(btn=>{
+    btn.onclick = ()=>{
+      const i = Number(btn.dataset.del);
+      sel.props.splice(i,1);
+      syncCssEditorFromState();
+      renderAll();
+      focusAll(sel.selector, sel.id);
+    };
+  });
+
+  [...els.propsMini.querySelectorAll("input[data-edit-name]")].forEach(inp=>{
+    inp.oninput = ()=>{
+      const i = Number(inp.dataset.editName);
+      sel.props[i].name = inp.value.trim();
+      syncCssEditorFromState(true);
+      focusAll(sel.selector, sel.id);
+    };
+  });
+  [...els.propsMini.querySelectorAll("input[data-edit-val]")].forEach(inp=>{
+    inp.oninput = ()=>{
+      const i = Number(inp.dataset.editVal);
+      sel.props[i].value = inp.value.trim();
+      syncCssEditorFromState(true);
+      focusAll(sel.selector, sel.id);
+    };
+  });
+}
+
+/* ===================== CSS parsing (pasted CSS -> selectors + :root) ===================== */
+function stripComments(css){ return css.replace(/\/\*[\s\S]*?\*\//g, ""); }
+function splitDecls(body){
+  const out = [];
+  let cur = "";
+  let depth = 0;
+  for(const ch of body){
+    if(ch === "(") depth++;
+    if(ch === ")") depth = Math.max(0, depth-1);
+    if(ch === ";" && depth === 0){
+      out.push(cur);
+      cur = "";
+    }else{
+      cur += ch;
+    }
+  }
+  if(cur.trim()) out.push(cur);
+  return out.map(x=>x.trim()).filter(Boolean);
+}
+function parseCss(cssText){
+  const css = stripComments(cssText);
+  const rules = [];
+  let i = 0;
+  while(i < css.length){
+    const open = css.indexOf("{", i);
+    if(open === -1) break;
+    const sel = css.slice(i, open).trim();
+    let j = open + 1;
+    let depth = 1;
+    while(j < css.length && depth > 0){
+      if(css[j] === "{") depth++;
+      else if(css[j] === "}") depth--;
+      j++;
+    }
+    const body = css.slice(open+1, j-1).trim();
+    i = j;
+    if(!sel) continue;
+    rules.push({selector: sel, body});
+  }
+  return rules;
+}
+function applyParsedCssToState(cssText){
+  const rules = parseCss(cssText);
+
+  const newPalette = {...state.palette};
+  const selectorMap = new Map();
+
+  for(const r of rules){
+    const rawSel = r.selector.trim();
+    const decls = splitDecls(r.body);
+
+    if(rawSel === ":root"){
+      for(const d of decls){
+        const idx = d.indexOf(":");
+        if(idx === -1) continue;
+        const name = d.slice(0, idx).trim();
+        const value = d.slice(idx+1).trim();
+        if(name.startsWith("--") && value) newPalette[name] = value;
+      }
+      continue;
+    }
+
+    const selectorList = rawSel.split(",").map(s=>s.trim()).filter(Boolean);
+    for(const s of selectorList){
+      if(!s) continue;
+      const props = [];
+      for(const d of decls){
+        const idx = d.indexOf(":");
+        if(idx === -1) continue;
+        const name = d.slice(0, idx).trim();
+        const value = d.slice(idx+1).trim();
+        if(!name || !value) continue;
+        props.push({name, value});
+      }
+      selectorMap.set(s, props);
+    }
+  }
+
+  state.palette = newPalette;
+
+  for(const [sel, props] of selectorMap.entries()){
+    const existing = state.selectors.find(x => x.selector === sel);
+    if(existing){
+      existing.props = props;
+      existing.kind = selectorKind(sel);
+    }else{
+      state.selectors.unshift({ id: uid(), selector: sel, kind: selectorKind(sel), props });
+    }
+  }
+
+  if(!state.selectors.some(s=>s.id === activeSelectorId)){
+    activeSelectorId = state.selectors[0]?.id ?? null;
+  }
+
+  toast(`CSS parseado: ${selectorMap.size} selectores, tokens :root actualizados`);
+}
+
+/* ===================== Sync CSS editor from state ===================== */
+function syncCssEditorFromState(light=false){
+  els.cssEditor.value = buildCssFromState();
+  updateRuleCountFromCss(els.cssEditor.value);
+  renderPreview();
+  if(!light){
+    renderSelectors();
+    renderPropsMini();
+    renderPalette();
+  }
+  broadcastState();
+}
+
+/* ===================== Inspector postMessage ===================== */
+let lastPicked = null;
+
+window.addEventListener("message", (e)=>{
+  const msg = e.data;
+  if(!msg || !msg.__inspector) return;
+
+  if(msg.type === "hover"){
+    const label = msg.payload?.selector || msg.payload?.tag || "—";
+    els.inspectorTag.textContent = label;
+  }
+
+  if(msg.type === "select"){
+    lastPicked = msg.payload || null;
+    const suggested = lastPicked?.selector || lastPicked?.tag;
+    if(!suggested) return;
+    const createdOrActive = addOrActivateSelector(suggested);
+    renderAll();
+    toast(`Seleccionado: ${suggested}`);
+    if(createdOrActive) focusAll(Object.assign({}, lastPicked||{}, {selector: createdOrActive.selector}), createdOrActive.id);
+  }
+});
+
+function importComputedIntoActive(){
+  const sel = getActive();
+  if(!sel || !lastPicked || !lastPicked.computed){
+    alert("Primero selecciona un elemento en el preview y luego pulsa Importar estilos del elemento.");
+    return;
+  }
+  const c = lastPicked.computed;
+
+  const map = [
+    ["color","color"],
+    ["background-color","backgroundColor"],
+    ["font-size","fontSize"],
+    ["font-weight","fontWeight"],
+    ["line-height","lineHeight"],
+    ["padding","padding"],
+    ["margin","margin"],
+    ["border","border"],
+    ["border-radius","borderRadius"],
+    ["display","display"],
+    ["gap","gap"],
+    ["justify-content","justifyContent"],
+    ["align-items","alignItems"],
+    ["box-shadow","boxShadow"]
+  ];
+
+  map.forEach(([cssKey, objKey])=>{
+    const val = c[objKey];
+    if(val && val !== "initial" && val !== "none" && val !== "normal"){
+      upsertProp(sel, cssKey, val);
+    }
+  });
+
+  syncCssEditorFromState();
+  renderPropsMini();
+  toast("Estilos del elemento importados ✅");
+  focusAll(sel.selector, sel.id);
+}
+
+/* ===================== Popouts (ventanas separadas sincronizadas) ===================== */
+const channel = new BroadcastChannel("builder_pro_channel_v1");
+let popouts = { preview:null, html:null, css:null };
+
+function getSnapshot(){
+  return {
+    version: VERSION,
+    html: els.htmlEditor.value,
+    css: els.cssEditor.value,
+    ui: uiState,
+    activeSelectorId,
+    activeSelector: getActive()?.selector || "",
+    state
+  };
+}
+function broadcastState(){
+  channel.postMessage({type:"sync", payload: getSnapshot()});
+}
+
+channel.onmessage = (ev)=>{
+  const msg = ev.data;
+  if(!msg) return;
+  if(msg.type === "request_sync"){
+    broadcastState();
+  }
+
+  if(msg.type === "inspector_select"){
+    lastPicked = msg.payload || null;
+    const suggested = (lastPicked?.selector || lastPicked?.tag || "").trim();
+    if(!suggested) return;
+    const createdOrActive = addOrActivateSelector(suggested);
+    renderAll();
+    if(createdOrActive) focusAll(Object.assign({}, lastPicked||{}, {selector: createdOrActive.selector}), createdOrActive.id);
+    toast(`Seleccionado: ${suggested}`);
+  }
+  if(msg.type === "update_html"){
+    els.htmlEditor.value = msg.payload.html ?? "";
+    state.html = els.htmlEditor.value;
+    renderPreview();
+    saveState();
+  }
+  if(msg.type === "update_css"){
+    els.cssEditor.value = msg.payload.css ?? "";
+    updateRuleCountFromCss(els.cssEditor.value);
+    applyParsedCssToState(els.cssEditor.value);
+    renderAll();
+    renderPreview();
+    saveState();
+  }
+};
+
+function openPopout(kind){
+  const w = window.open("", `pop_${kind}`, "width=980,height=720");
+  if(!w) { alert("El navegador ha bloqueado la ventana emergente."); return; }
+
+  const baseCss = `
+    body{margin:0;font-family:system-ui;background:#0b1020;color:#e8ecff;}
+    header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.12);background:rgba(18,26,51,.75);}
+    .btn{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e8ecff;padding:8px 10px;border-radius:12px;cursor:pointer;font-weight:800;}
+    .btn:hover{background:rgba(255,255,255,.1)}
+    .wrap{height:calc(100vh - 48px);display:flex;flex-direction:column;}
+    textarea{flex:1;border:0;outline:none;background:#070a14;color:#e8ecff;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.5;resize:none;}
+    iframe{flex:1;border:0;background:white;}
+    .hint{font-size:12px;color:#aab3da}
+  `;
+
+  const isPreview = kind === "preview";
+  const title = kind === "preview" ? "Preview" : (kind === "html" ? "HTML" : "CSS");
+
+  // IMPORTANT: backticks inside this string must be escaped ( \` )
+  const popHtml = `
+<!doctype html>
+<html>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>${title} - Popout</title>
+<style>${baseCss}</style>
+</head>
+<body>
+<header>
+  <div style="font-weight:900">${title} (Popout)</div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span class="hint" id="status">OK</span>
+    <button class="btn" id="btnClose">Cerrar</button>
+  </div>
+</header>
+<div class="wrap">
+  ${isPreview ? `<iframe id="pv"></iframe>` : `<textarea id="ed" spellcheck="false"></textarea>`}
+</div>
+
+<script>
+  const ch = new BroadcastChannel("builder_pro_channel_v1");
+  const status = document.getElementById("status");
+  const btnClose = document.getElementById("btnClose");
+
+  btnClose.onclick = ()=> window.close();
+
+  function setStatus(t){ status.textContent = t; setTimeout(()=>status.textContent="OK", 800); }
+
+  ch.onmessage = (ev)=>{
+    const msg = ev.data;
+    if(!msg) return;
+    if(msg.type === "sync"){
+      const p = msg.payload || {};
+      setStatus("✓");
+      ${isPreview ? `
+        const doc = \`<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1" /><style>\${p.css||""}</style></head><body>\${p.html||""}</body></html>\`;
+        document.getElementById("pv").srcdoc = doc;
+      ` : `
+        const ed = document.getElementById("ed");
+        if("${kind}" === "html") ed.value = p.html || "";
+        if("${kind}" === "css") ed.value = p.css || "";
+      `}
+    }
+  };
+
+  ch.postMessage({type:"request_sync"});
+
+  ${isPreview ? "" : `
+    let t=null;
+    const ed = document.getElementById("ed");
+    ed.addEventListener("input", ()=>{
+      clearTimeout(t);
+      t=setTimeout(()=>{
+        if("${kind}" === "html") ch.postMessage({type:"update_html", payload:{html: ed.value}});
+        if("${kind}" === "css") ch.postMessage({type:"update_css", payload:{css: ed.value}});
+        setStatus("✓");
+      }, 140);
+    });
+  `}
+<\/script>
+</body>
+</html>
+`.trim();
+
+  w.document.open();
+  w.document.write(popHtml);
+  w.document.close();
+
+  popouts[kind] = w;
+  
+  // Enviar estado inicial inmediatamente
+  setTimeout(() => broadcastState(), 100);
+}
+
+/* ===================== Events ===================== */
+let liveTimer = null;
+function scheduleLiveUpdate(){
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(()=>{
+    updateRuleCountFromCss(els.cssEditor.value);
+    renderPreview();
+    broadcastState();
+  }, 120);
+}
+
+els.selectorSearch.addEventListener("input", renderSelectors);
+
+els.btnAddTag.onclick = ()=>{ const a = addOrActivateSelector(els.tagSelect.value); renderAll(); if(a) focusAll(a.selector,a.id); };
+els.btnAddClass.onclick = ()=>{ const a = addOrActivateSelector(normalizeSelector("class", els.className.value)); els.className.value=""; renderAll(); if(a) focusAll(a.selector,a.id); };
+els.btnAddId.onclick = ()=>{ const a = addOrActivateSelector(normalizeSelector("id", els.idName.value)); els.idName.value=""; renderAll(); if(a) focusAll(a.selector,a.id); };
+
+els.btnAddProp.onclick = ()=>{
+  const sel = getActive();
+  if(!sel) return;
+  const n = els.propSearch.value.trim();
+  const v = els.propValue.value.trim();
+  if(!n || !v) return;
+  upsertProp(sel, n, v);
+  els.propValue.value = "";
+  syncCssEditorFromState();
+  renderPropsMini();
+  focusAll(sel.selector, sel.id);
+};
+
+els.btnClearProps.onclick = ()=>{
+  const sel = getActive();
+  if(!sel) return;
+  const ok = confirm(`¿Borrar todas las propiedades de ${sel.selector}?`);
+  if(ok){ sel.props = []; syncCssEditorFromState(); renderAll(); focusAll(sel.selector, sel.id); }
+};
+
+els.htmlEditor.addEventListener("input", ()=>{
+  state.html = els.htmlEditor.value;
+  scheduleLiveUpdate();
+  broadcastState();
+});
+els.cssEditor.addEventListener("input", ()=>{
+  scheduleLiveUpdate();
+});
+els.cssEditor.addEventListener("blur", ()=>{
+  applyParsedCssToState(els.cssEditor.value);
+  renderAll();
+  renderPreview();
+  broadcastState();
+  const sel = getActive();
+  if(sel) focusAll(sel.selector, sel.id);
+});
+
+els.btnParseCssNow.onclick = ()=>{
+  applyParsedCssToState(els.cssEditor.value);
+  renderAll();
+  renderPreview();
+  broadcastState();
+  const sel = getActive();
+  if(sel) focusAll(sel.selector, sel.id);
+};
+
+els.btnTogglePreview.onclick = ()=>{ uiState.preview = !uiState.preview; applyPaneState(); broadcastState(); };
+els.btnToggleHtml.onclick = ()=>{ uiState.html = !uiState.html; applyPaneState(); broadcastState(); };
+els.btnToggleCss.onclick = ()=>{ uiState.css = !uiState.css; applyPaneState(); broadcastState(); };
+
+els.btnRestorePanels.onclick = ()=>{
+  uiState.preview = true; uiState.html = true; uiState.css = true;
+  applyPaneState();
+  toast("Paneles restaurados ✅");
+  broadcastState();
+};
+
+els.btnImportComputed.onclick = importComputedIntoActive;
+
+/* Focus toggle */
+els.toggleFocus.addEventListener("change", ()=>{
+  uiState.focus = !!els.toggleFocus.checked;
+  saveUI();
+  const sel = getActive();
+  if(sel && uiState.focus) focusAll(sel.selector, sel.id);
+});
+
+/* Popout buttons */
+els.btnOpenPreview.onclick = ()=> openPopout("preview");
+els.btnOpenHtml.onclick = ()=> openPopout("html");
+els.btnOpenCss.onclick = ()=> openPopout("css");
+
+/* Import CSS file */
+els.btnImportCssFile.onclick = ()=> els.fileCss.click();
+els.fileCss.onchange = async ()=>{
+  const f = els.fileCss.files?.[0];
+  if(!f) return;
+  const txt = await f.text();
+  els.cssEditor.value = txt;
+  updateRuleCountFromCss(txt);
+  applyParsedCssToState(txt);
+  renderAll();
+  renderPreview();
+  broadcastState();
+  toast(`Importado archivo: ${f.name}`);
+  els.fileCss.value = "";
+  const sel = getActive();
+  if(sel) focusAll(sel.selector, sel.id);
+};
+
+/* Save/load/reset/download */
+els.btnSave.onclick = ()=>{ saveState(); toast("Guardado ✅"); };
+els.btnLoad.onclick = ()=>{
+  const loaded = loadState();
+  if(!loaded){ alert("No hay nada guardado todavía."); return; }
+  state = loaded;
+  activeSelectorId = state.selectors[0]?.id ?? null;
+  els.htmlEditor.value = state.html;
+  els.cssEditor.value = buildCssFromState();
+  updateRuleCountFromCss(els.cssEditor.value);
+  renderAll();
+  toast("Cargado ✅");
+  broadcastState();
+  const sel = getActive();
+  if(sel) focusAll(sel.selector, sel.id);
+};
+els.btnReset.onclick = ()=>{
+  const ok = confirm("¿Resetear a estado inicial?");
+  if(!ok) return;
+  state = structuredClone(DEFAULT_STATE);
+  activeSelectorId = state.selectors[0]?.id ?? null;
+  els.htmlEditor.value = state.html;
+  els.cssEditor.value = buildCssFromState();
+  updateRuleCountFromCss(els.cssEditor.value);
+  renderAll();
+  toast("Reset ✅");
+  broadcastState();
+  const sel = getActive();
+  if(sel) focusAll(sel.selector, sel.id);
+};
+els.btnDownload.onclick = ()=>{
+  const css = els.cssEditor.value;
+  const blob = new Blob([css], {type:"text/css"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "styles.css";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+};
+
+/* Toast */
+function toast(msg){
+  const t = document.createElement("div");
+  t.textContent = msg;
+  t.style.position="fixed";
+  t.style.bottom="14px";
+  t.style.left="14px";
+  t.style.padding="10px 12px";
+  t.style.borderRadius="14px";
+  t.style.border="1px solid rgba(255,255,255,.18)";
+  t.style.background="rgba(18,26,51,.92)";
+  t.style.color="white";
+  t.style.boxShadow="0 10px 30px rgba(0,0,0,.35)";
+  t.style.zIndex="9999";
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .25s"; }, 1400);
+  setTimeout(()=>t.remove(), 1750);
+}
+
+/* ===================== Render all ===================== */
+function renderAll(){
+  renderSelectors();
+  renderTabs();
+  renderVisualControls();
+  renderPropsMini();
+  renderPalette();
+  applyPaneState();
+  renderPreview();
+  saveState();
+
+  const sel = getActive();
+  if(sel) {
+    els.activeSelTag.textContent = sel.selector;
+    els.activeSelTag2.textContent = sel.selector;
+    // keep focus synced (soft)
+    if(uiState.focus) setTimeout(()=>focusAll(sel.selector, sel.id), 40);
+  }
+}
+
+/* ===================== Init ===================== */
+(function init(){
+  if(els.toggleFocus) els.toggleFocus.checked = !!uiState.focus;
+  els.htmlEditor.value = state.html;
+  els.cssEditor.value = buildCssFromState();
+  updateRuleCountFromCss(els.cssEditor.value);
+  applyPaneState();
+  renderAll();
+  broadcastState();
+  toast("Listo · " + VERSION);
+})();
+</script>
+</body>
+</html>
