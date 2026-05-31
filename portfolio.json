@@ -1,0 +1,10 @@
+{
+  "categoria": "Web",
+  "icono": "🌐",
+  "etiquetas": ["css", "frontend", "diseño", "herramienta"],
+  "descripcion": "Herramienta web para construir, probar o generar estilos CSS de forma visual.",
+  "demo": "",
+  "destacado": false,
+  "orden": 20,
+  "ocultar": false
+}
